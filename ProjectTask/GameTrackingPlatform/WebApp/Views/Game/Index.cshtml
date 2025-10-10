@@ -1,0 +1,255 @@
+﻿@model IEnumerable<GameTrackerWeb.Models.GameViewModel>
+
+@{
+    ViewData["Title"] = "Upravljanje igrama";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2><i class="bi bi-joystick"></i> Upravljanje igrama</h2>
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Dodaj novu igru
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="bi bi-search"></i> Pretraživanje i filtriranje</h5>
+            </div>
+            <div class="card-body">
+                <form method="get" asp-action="Index">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Naziv igre</label>
+                            <input type="text" name="searchName" value="@ViewBag.SearchName"
+                                   class="form-control" placeholder="Pretraži po nazivu..." />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Tip igre</label>
+                            <select name="gameTypeFilter" class="form-select">
+                                <option value="">-- Svi tipovi --</option>
+                                @if (ViewBag.GameTypes != null)
+                                {
+                                    @foreach (var item in (SelectList)ViewBag.GameTypes)
+                                    {
+                                        <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="submit" class="btn btn-success me-2">
+                                <i class="bi bi-search"></i> Pretraži
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-clockwise"></i> Resetiraj
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    Rezultati pretraživanja
+                    @if (ViewBag.TotalCount != null)
+                    {
+                        <span class="badge bg-primary">@ViewBag.TotalCount</span>
+                    }
+                </h5>
+                <small class="text-muted">
+                    Stranica @ViewBag.CurrentPage od @ViewBag.TotalPages
+                </small>
+            </div>
+            <div class="card-body">
+                @if (Model != null && Model.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Naziv</th>
+                                    <th>Tip igre</th>
+                                    <th>Žanrovi</th>
+                                    <th>Izdavač</th>
+                                    <th>Datum izlaska</th>
+                                    <th>Ocjena</th>
+                                    <th class="text-center">Akcije</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@Html.DisplayFor(modelItem => item.Name)</strong>
+                                            @if (!string.IsNullOrEmpty(item.Description))
+                                            {
+                                                <br>
+                                                <small class="text-muted">@(item.Description.Length > 50 ? item.Description.Substring(0, 50) + "..." : item.Description)</small>
+                                            }
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">@Html.DisplayFor(modelItem => item.GameTypeName)</span>
+                                        </td>
+                                        <td>
+                                            @if (item.GenreNames != null && item.GenreNames.Any())
+                                            {
+                                                @foreach (var genreName in item.GenreNames)
+                                                {
+                                                    <span class="badge bg-secondary me-1">@genreName</span>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Nema žanrova</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(item.Publisher))
+                                            {
+                                                @Html.DisplayFor(modelItem => item.Publisher)
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Nepoznato</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.ReleaseDate.HasValue)
+                                            {
+                                                @item.ReleaseDate.Value.ToString("dd.MM.yyyy")
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Nepoznato</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.AverageRating > 0)
+                                            {
+                                                <span class="badge bg-warning text-dark">
+                                                    ⭐ @item.AverageRating.ToString("F1")
+                                                </span>
+                                                <br>
+                                                <small class="text-muted">@item.ReviewCount recenzija</small>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Nema ocjena</span>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="btn-group" role="group">
+                                                <a asp-action="Details" asp-route-id="@item.Id"
+                                                   class="btn btn-sm btn-outline-info" title="Detalji">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                                <a asp-action="Edit" asp-route-id="@item.Id"
+                                                   class="btn btn-sm btn-outline-warning" title="Uredi">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <a asp-action="Delete" asp-route-id="@item.Id"
+                                                   class="btn btn-sm btn-outline-danger" title="Obriši">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4">
+                        <i class="bi bi-inbox display-1 text-muted"></i>
+                        <h4 class="text-muted">Nema rezultata</h4>
+                        <p class="text-muted">Nema igara koji odgovaraju vašim kriterijima pretraživanja.</p>
+                        <a asp-action="Create" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Dodaj prvu igru
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.TotalPages != null && ViewBag.TotalPages > 1)
+{
+    <div class="row mt-3">
+        <div class="col-12">
+            <nav aria-label="Navigacija stranica">
+                <ul class="pagination justify-content-center">
+                    @if (ViewBag.CurrentPage > 1)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" asp-action="Index"
+                               asp-route-searchName="@ViewBag.SearchName"
+                               asp-route-gameTypeFilter="@ViewBag.GameTypeFilter"
+                               asp-route-page="@(ViewBag.CurrentPage - 1)">
+                                <i class="bi bi-chevron-left"></i> Previous
+                            </a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="page-item disabled">
+                            <span class="page-link"><i class="bi bi-chevron-left"></i> Previous</span>
+                        </li>
+                    }
+
+                    @for (int i = Math.Max(1, ViewBag.CurrentPage - 2); i <= Math.Min(ViewBag.TotalPages, ViewBag.CurrentPage + 2); i++)
+                    {
+                        if (i == ViewBag.CurrentPage)
+                        {
+                            <li class="page-item active">
+                                <span class="page-link">@i</span>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="page-item">
+                                <a class="page-link" asp-action="Index"
+                                   asp-route-searchName="@ViewBag.SearchName"
+                                   asp-route-gameTypeFilter="@ViewBag.GameTypeFilter"
+                                   asp-route-page="@i">@i</a>
+                            </li>
+                        }
+                    }
+
+                    @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" asp-action="Index"
+                               asp-route-searchName="@ViewBag.SearchName"
+                               asp-route-gameTypeFilter="@ViewBag.GameTypeFilter"
+                               asp-route-page="@(ViewBag.CurrentPage + 1)">
+                                Next <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="page-item disabled">
+                            <span class="page-link">Next <i class="bi bi-chevron-right"></i></span>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        </div>
+    </div>
+}

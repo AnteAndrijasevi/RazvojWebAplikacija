@@ -1,0 +1,112 @@
+﻿@using GameTrackerWeb.Models
+@model GameTrackerWeb.Models.GameCreateViewModel
+
+@{
+    ViewData["Title"] = "Dodaj novu igru";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2><i class="bi bi-plus-circle"></i> Dodaj novu igru</h2>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Povratak na popis
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Podaci o igri</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Name" class="form-label">Naziv igre *</label>
+                                <input asp-for="Name" class="form-control" placeholder="Unesite naziv igre" />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="GameTypeId" class="form-label">Tip igre *</label>
+                                <select asp-for="GameTypeId" class="form-select" asp-items="ViewBag.GameTypes">
+                                    <option value="">-- Odaberite tip igre --</option>
+                                </select>
+                                <span asp-validation-for="GameTypeId" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Publisher" class="form-label">Izdavač</label>
+                                <input asp-for="Publisher" class="form-control" placeholder="Unesite naziv izdavača" />
+                                <span asp-validation-for="Publisher" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="ReleaseDate" class="form-label">Datum izlaska</label>
+                                <input asp-for="ReleaseDate" type="date" class="form-control" />
+                                <span asp-validation-for="ReleaseDate" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label">Opis</label>
+                        <textarea asp-for="Description" class="form-control" rows="4"
+                                  placeholder="Unesite opis igre..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Žanrovi</label>
+                        <div class="row">
+                            @if (ViewBag.Genres != null)
+                            {
+                                @foreach (var genre in (List<GenreDisplayViewModel>)ViewBag.Genres)
+                                {
+                                    <div class="col-md-4 col-sm-6">
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="SelectedGenreIds" value="@genre.Id"
+                                                   id="genre_@genre.Id" />
+                                            <label class="form-check-label" for="genre_@genre.Id">
+                                                @genre.Name
+                                            </label>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                        <small class="form-text text-muted">Odaberite jedan ili više žanrova koji opisuju ovu igru.</small>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Odustani
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Spremi igru
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+   
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

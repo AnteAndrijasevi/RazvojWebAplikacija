@@ -1,0 +1,253 @@
+@model GameTrackerWeb.Models.GameDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Name;
+    Layout = "_Layout";
+}
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">Početna</a></li>
+            <li class="breadcrumb-item"><a asp-action="Games" class="text-decoration-none">Igre</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h1 class="card-title h3 mb-0">
+                            <i class="bi bi-joystick"></i> @Model.Name
+                        </h1>
+                        @if (Model.AverageRating > 0)
+                        {
+                            <div class="text-end">
+                                <span class="badge bg-warning text-dark fs-6">
+                                    ⭐ @Model.AverageRating.ToString("F1")
+                                </span>
+                                <small class="d-block text-light">@Model.ReviewCount recenzija</small>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            @if (!string.IsNullOrEmpty(Model.Description))
+                            {
+                                <div class="mb-4">
+                                    <h5><i class="bi bi-card-text"></i> Opis</h5>
+                                    <p class="lead">@Model.Description</p>
+                                </div>
+                            }
+
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <h6><i class="bi bi-tag"></i> Tip igre</h6>
+                                    <span class="badge bg-info fs-6 mb-3">@Model.GameTypeName</span>
+                                </div>
+                                
+                                @if (!string.IsNullOrEmpty(Model.Publisher))
+                                {
+                                    <div class="col-sm-6">
+                                        <h6><i class="bi bi-building"></i> Izdavač</h6>
+                                        <p class="mb-3">@Model.Publisher</p>
+                                    </div>
+                                }
+                            </div>
+
+                            @if (Model.ReleaseDate.HasValue)
+                            {
+                                <div class="mb-3">
+                                    <h6><i class="bi bi-calendar"></i> Datum izlaska</h6>
+                                    <p class="mb-0">@Model.ReleaseDate.Value.ToString("dd. MMMM yyyy.", System.Globalization.CultureInfo.CreateSpecificCulture("hr-HR"))</p>
+                                </div>
+                            }
+
+                            @if (Model.GenreNames != null && Model.GenreNames.Any())
+                            {
+                                <div class="mb-4">
+                                    <h6><i class="bi bi-tags"></i> Žanrovi</h6>
+                                    @foreach (var genreName in Model.GenreNames)
+                                    {
+                                        <span class="badge bg-secondary me-2 mb-1 fs-6">@genreName</span>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="card bg-light h-100">
+                                <div class="card-body text-center">
+                                    @if (Model.AverageRating > 0)
+                                    {
+                                        <div class="mb-3">
+                                            <h2 class="text-warning">⭐ @Model.AverageRating.ToString("F1")</h2>
+                                            <p class="text-muted mb-0">Prosječna ocjena</p>
+                                            <small class="text-muted">@Model.ReviewCount recenzija</small>
+                                        </div>
+                                        <hr>
+                                    }
+
+                                    @if (ViewBag.IsLoggedIn == true)
+                                    {
+                                        @if (Model.CanReview)
+                                        {
+                                            <div class="d-grid mb-2">
+                                                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#reviewModal">
+                                                    <i class="bi bi-star"></i> Recenziraj igru
+                                                </button>
+                                            </div>
+                                        }
+                                        else if (Model.HasUserReview)
+                                        {
+                                            <div class="alert alert-info">
+                                                <i class="bi bi-check-circle"></i>
+                                                <strong>Vaša recenzija</strong><br>
+                                                @if (Model.UserRating.HasValue)
+                                                {
+                                                    <span>Ocjena: ⭐ @Model.UserRating</span>
+                                                }
+                                                @if (!string.IsNullOrEmpty(Model.UserReviewText))
+                                                {
+                                                    <p class="mb-0 mt-2 small">@Model.UserReviewText</p>
+                                                }
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="text-center">
+                                            <p class="text-muted mb-2">Prijavite se za recenziranje</p>
+                                            <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-sm">
+                                                <i class="bi bi-box-arrow-in-right"></i> Prijava
+                                            </a>
+                                        </div>
+                                    }
+
+                                    <hr>
+                                    
+                                    <div class="d-grid gap-2">
+                                        <a asp-action="Games" class="btn btn-outline-secondary btn-sm">
+                                            <i class="bi bi-arrow-left"></i> Natrag na igre
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            @if (Model.Reviews != null && Model.Reviews.Any())
+            {
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-chat-left-text"></i> Recenzije korisnika
+                        </h5>
+                    </div>
+                    <div class="card-body" style="max-height: 500px; overflow-y: auto;">
+                        @foreach (var review in Model.Reviews.Take(5))
+                        {
+                            <div class="border-bottom pb-3 mb-3">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <strong class="text-primary">@review.Username</strong>
+                                    @if (review.Rating.HasValue)
+                                    {
+                                        <span class="badge bg-warning text-dark">⭐ @review.Rating</span>
+                                    }
+                                </div>
+                                @if (!string.IsNullOrEmpty(review.ReviewText))
+                                {
+                                    <p class="mb-2 small">@review.ReviewText</p>
+                                }
+                                <small class="text-muted">@review.CreatedDate.ToString("dd.MM.yyyy")</small>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="bi bi-chat-left-text display-4 text-muted mb-3"></i>
+                        <h6>Nema recenzija</h6>
+                        <p class="text-muted">Budite prvi koji će recenzirati ovu igru!</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (Model.CanReview)
+{
+    <div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form asp-controller="Review" asp-action="AddReview" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="reviewModalLabel">
+                            <i class="bi bi-star"></i> Recenziraj: @Model.Name
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="GameId" value="@Model.Id" />
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Ocjena (1-10)</label>
+                            <select name="Rating" class="form-select" required>
+                                <option value="">-- Odaberite ocjenu --</option>
+                                @for (int i = 1; i <= 10; i++)
+                                {
+                                    <option value="@i">@i @(i == 10 ? "⭐" : i >= 8 ? "⭐" : i >= 6 ? "👍" : i >= 4 ? "👌" : "👎")</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Recenzija (opcionalno)</label>
+                            <textarea name="Review" class="form-control" rows="4" 
+                                      placeholder="Podijelite svoje mišljenje o ovoj igri..."></textarea>
+                            <div class="form-text">Maksimalno 2000 znakova</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Odustani</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check"></i> Pošalji recenziju
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+.badge {
+    font-size: 0.9em;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.card:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.breadcrumb {
+    background-color: #f8f9fa;
+    border-radius: 0.5rem;
+}
+</style>

@@ -1,0 +1,224 @@
+﻿<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zapisnici - Game Platform</title>
+</head>
+<body>
+    <h1>Zapisnici aplikacije</h1>
+
+    <div id="userBar">
+        <p>
+            Korisnik: <strong id="currentUser"></strong>
+            | <button onclick="logout()">Odjava</button>
+            | <a href="index.html">Početna</a>
+        </p>
+    </div>
+
+    <hr>
+
+    <div id="controls">
+        <label for="recordCount">Broj zapisa:</label>
+        <select id="recordCount" onchange="loadLogs()">
+            <option value="10">Zadnjih 10</option>
+            <option value="25" selected>Zadnjih 25</option>
+            <option value="50">Zadnjih 50</option>
+        </select>
+        <button onclick="loadLogs()" id="refreshBtn">Osvježi</button>
+    </div>
+
+    <div id="loading" style="display:none;">
+        <p>Učitavanje zapisnika...</p>
+    </div>
+
+    <div id="error" style="color: red; display:none;"></div>
+
+    <div id="logsContainer">
+        <table border="1" cellpadding="5" cellspacing="0" style="width: 100%; margin-top: 20px;">
+            <thead>
+                <tr style="background-color: #f0f0f0;">
+                    <th>ID</th>
+                    <th>Datum i vrijeme</th>
+                    <th>Razina</th>
+                    <th>Poruka</th>
+                </tr>
+            </thead>
+            <tbody id="logsTableBody">
+            </tbody>
+        </table>
+    </div>
+
+    <div id="logStats" style="margin-top: 20px; padding: 10px; background-color: #f9f9f9; border: 1px solid #ddd;">
+        <p><strong>Statistike:</strong></p>
+        <p id="statsText">Učitavanje...</p>
+    </div>
+
+    <script>
+        let currentToken = null;
+        let currentUsername = null;
+
+        window.onload = function() {
+            checkAuthentication();
+        };
+
+        function checkAuthentication() {
+            currentToken = localStorage.getItem('jwt_token');
+            currentUsername = localStorage.getItem('username');
+
+            if (!currentToken || !currentUsername) {
+                alert('Morate se prijaviti za pristup zapisnicima.');
+                location.href = 'login.html';
+                return false;
+            }
+
+            document.getElementById('currentUser').textContent = currentUsername;
+            loadLogs();
+            return true;
+        }
+
+        async function loadLogs() {
+            const count = document.getElementById('recordCount').value;
+            const loadingDiv = document.getElementById('loading');
+            const errorDiv = document.getElementById('error');
+            const refreshBtn = document.getElementById('refreshBtn');
+
+            loadingDiv.style.display = 'block';
+            errorDiv.style.display = 'none';
+            refreshBtn.disabled = true;
+            refreshBtn.textContent = 'Učitavam...';
+
+            try {
+                const response = await fetch(`/api/logs/get/${count}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + currentToken,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.status === 401) {
+                    alert('Vaša sesija je istekla. Molimo prijavite se ponovo.');
+                    logout();
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const logs = await response.json();
+                displayLogs(logs);
+                await updateStats(count);
+
+            } catch (error) {
+                console.error('Greška pri dohvaćanju logova:', error);
+                showError('Greška pri dohvaćanju zapisnika: ' + error.message);
+            } finally {
+                loadingDiv.style.display = 'none';
+                refreshBtn.disabled = false;
+                refreshBtn.textContent = 'Osvježi';
+            }
+        }
+
+        function displayLogs(logs) {
+            const tbody = document.getElementById('logsTableBody');
+            tbody.innerHTML = '';
+
+            if (!logs || logs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Nema dostupnih zapisnika</td></tr>';
+                return;
+            }
+
+            logs.forEach(log => {
+                const row = document.createElement('tr');
+
+                let rowColor = '';
+                switch(log.level) {
+                    case 'ERROR':
+                        rowColor = '#ffebee';
+                        break;
+                    case 'WARNING':
+                        rowColor = '#fff3e0';
+                        break;
+                    case 'INFO':
+                        rowColor = '#e8f5e8';
+                        break;
+                    default:
+                        rowColor = 'white';
+                }
+                row.style.backgroundColor = rowColor;
+
+                row.innerHTML = `
+                    <td>${log.id}</td>
+                    <td>${formatDateTime(log.timestamp)}</td>
+                    <td><strong>${log.level}</strong></td>
+                    <td>${escapeHtml(log.message)}</td>
+                `;
+
+                tbody.appendChild(row);
+            });
+        }
+
+        async function updateStats(count) {
+            try {
+                const response = await fetch('/api/logs/count', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + currentToken,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const totalCount = await response.json();
+                    document.getElementById('statsText').textContent =
+                        `Prikazano ${count} od ukupno ${totalCount} zapisnika.`;
+                } else {
+                    document.getElementById('statsText').textContent =
+                        `Prikazano ${count} zapisnika.`;
+                }
+            } catch (error) {
+                document.getElementById('statsText').textContent =
+                    `Prikazano ${count} zapisnika.`;
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('jwt_token');
+            localStorage.removeItem('username');
+            alert('Uspješno ste se odjavili.');
+            location.href = 'login.html';
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 10000);
+        }
+
+        function formatDateTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('hr-HR', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+    </script>
+</body>
+</html>

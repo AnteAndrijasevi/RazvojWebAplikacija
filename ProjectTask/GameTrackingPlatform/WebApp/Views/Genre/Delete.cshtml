@@ -1,0 +1,109 @@
+@model GenreDeleteViewModel
+
+@{
+    ViewData["Title"] = "Obriši žanr";
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-xl-6 col-lg-8">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="card-title mb-0">
+                        <i class="bi bi-trash"></i> Obriši žanr
+                    </h3>
+                </div>
+
+                <div class="card-body">
+                    <div class="alert alert-warning" role="alert">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Upozorenje!</strong> Ova akcija je nepovratna.
+                    </div>
+
+                    <h5>Jeste li sigurni da želite obrisati ovaj žanr?</h5>
+                    
+                    <div class="row mt-4">
+                        <div class="col-sm-4">
+                            <strong>@Html.DisplayNameFor(model => model.Name):</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            <span class="badge bg-primary fs-6">
+                                <i class="bi bi-tag"></i> @Html.DisplayFor(model => model.Name)
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="row mt-2">
+                        <div class="col-sm-4">
+                            <strong>@Html.DisplayNameFor(model => model.GameCount):</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            @if (Model.GameCount > 0)
+                            {
+                                <span class="badge bg-warning">@Model.GameCount igara koristi ovaj žanr</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Nema povezanih igara</span>
+                            }
+                        </div>
+                    </div>
+
+                    @if (!Model.CanDelete)
+                    {
+                        <div class="alert alert-danger mt-4" role="alert">
+                            <i class="bi bi-x-circle"></i>
+                            <strong>Ovaj žanr se ne može obrisati!</strong>
+                            <br>Postoje igre koje koriste ovaj žanr. Prvo morate ukloniti ovaj žanr iz svih igara.
+                        </div>
+                    }
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Povratak na listu
+                        </a>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-info">
+                            <i class="bi bi-eye"></i> Prikaži detalje
+                        </a>
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-warning">
+                            <i class="bi bi-pencil"></i> Uredi umjesto brisanja
+                        </a>
+                        
+                        @if (Model.CanDelete)
+                        {
+                            <form asp-action="Delete" method="post" class="d-inline" 
+                                  onsubmit="return confirm('Jeste li stvarno sigurni da želite obrisati žanr \'@Model.Name\'?');">
+                                <input asp-for="Id" type="hidden" />
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="bi bi-trash"></i> Da, obriši žanr
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-danger" disabled>
+                                <i class="bi bi-trash"></i> Nije moguće obrisati
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.GameCount > 0)
+            {
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h6 class="card-title">
+                            <i class="bi bi-info-circle text-info"></i> Kako obrisati žanr koji se koristi
+                        </h6>
+                        <ol class="mb-0 small text-muted">
+                            <li>Idite na stranice igara koje koriste ovaj žanr</li>
+                            <li>Uklonite ovaj žanr iz svake igre ili ga zamijenite drugim žanrom</li>
+                            <li>Vratite se ovdje i pokušajte ponovno obrisati žanr</li>
+                        </ol>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

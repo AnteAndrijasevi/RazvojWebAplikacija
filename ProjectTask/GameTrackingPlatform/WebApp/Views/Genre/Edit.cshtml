@@ -1,0 +1,301 @@
+@model GenreEditViewModel
+
+@{
+    ViewData["Title"] = "Uredi žanr";
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-xl-6 col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-pencil text-warning"></i> Uredi žanr
+                    </h3>
+                </div>
+
+                <div class="card-body">
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle"></i> @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="bi bi-check-circle"></i> @TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            <h6><i class="bi bi-exclamation-triangle"></i> Molimo ispravite sljedeće greške:</h6>
+                            <ul class="mb-0">
+                                @foreach (var modelError in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                {
+                                    <li>@modelError.ErrorMessage</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    <form asp-action="Edit" method="post">
+                        <div asp-validation-summary="All" class="alert alert-danger" role="alert" style="display: none;"></div>
+                        
+                        <input asp-for="Id" type="hidden" />
+
+                        <div class="mb-4">
+                            <label asp-for="Name" class="form-label required">Naziv žanra *</label>
+                            <input asp-for="Name" 
+                                   class="form-control @(ViewData.ModelState["Name"]?.Errors.Count > 0 ? "is-invalid" : "")" 
+                                   placeholder="npr. Action, RPG, Strategy..."
+                                   autocomplete="off"
+                                   maxlength="100">
+                            
+                            <span asp-validation-for="Name" class="invalid-feedback d-block"></span>
+                            
+                            @if (ViewData.ModelState["Name"]?.Errors.Count > 0)
+                            {
+                                <div class="invalid-feedback d-block">
+                                    @foreach (var error in ViewData.ModelState["Name"].Errors)
+                                    {
+                                        <div>@error.ErrorMessage</div>
+                                    }
+                                </div>
+                            }
+                            
+                            <div class="form-text">
+                                <i class="bi bi-info-circle"></i> 
+                                Naziv mora biti jedinstven i između 2 i 100 znakova.
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Povratak na listu
+                            </a>
+                            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-info">
+                                <i class="bi bi-eye"></i> Prikaži detalje
+                            </a>
+                            <button type="submit" class="btn btn-warning" id="submitBtn">
+                                <i class="bi bi-save"></i> Spremi promjene
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="bi bi-exclamation-triangle text-warning"></i> Napomena o uređivanju
+                    </h6>
+                    <p class="mb-0 small text-muted">
+                        Promjena naziva žanra utjecat će na sve igre koje koriste ovaj žanr.
+                        Budite pažljivi prilikom mijenjanja naziva etabliranih žanrova.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-clipboard-data"></i> Trenutno stanje
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="border-end">
+                                <h5 class="text-primary">@Model.Id</h5>
+                                <small class="text-muted">ID žanra</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border-end">
+                                <h5 class="text-info">@Model.Name.Length</h5>
+                                <small class="text-muted">Znakova</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <h5 class="text-success">Aktivan</h5>
+                            <small class="text-muted">Status</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-lightning"></i> Brze akcije
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-info w-100 mb-2">
+                                <i class="bi bi-eye"></i> Prikaži detalje
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger w-100 mb-2">
+                                <i class="bi bi-trash"></i> Obriši žanr
+                            </a>
+                        </div>
+                        <div class="col-12">
+                            <a asp-controller="Game" asp-action="Create" class="btn btn-outline-success w-100">
+                                <i class="bi bi-plus-circle"></i> Dodaj igru s ovim žanrom
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        $(document).ready(function() {
+            $('#Name').focus().select();
+
+            if ($('.field-validation-error').length > 0 || $('.validation-summary-errors').length > 0) {
+                $('.alert-danger').show();
+            }
+
+            $('#Name').on('input blur', function() {
+                var input = $(this);
+                var value = input.val().trim();
+                
+                input.removeClass('is-valid is-invalid');
+                
+                if (value.length < 2) {
+                    input.addClass('is-invalid');
+                    showFieldError('Name', 'Naziv mora imati najmanje 2 znaka');
+                } else if (value.length > 100) {
+                    input.addClass('is-invalid');
+                    showFieldError('Name', 'Naziv ne može biti duži od 100 znakova');
+                } else {
+                    input.addClass('is-valid');
+                    clearFieldError('Name');
+                }
+            });
+
+            $('#Name').on('input', function() {
+                var length = $(this).val().length;
+                var maxLength = 100;
+                var remaining = maxLength - length;
+                
+                var counter = $('#char-counter');
+                if (counter.length === 0) {
+                    $(this).after('<div id="char-counter" class="form-text text-end small"></div>');
+                    counter = $('#char-counter');
+                }
+                
+                counter.text(length + '/' + maxLength + ' znakova');
+                
+                if (remaining < 10) {
+                    counter.addClass('text-warning');
+                } else {
+                    counter.removeClass('text-warning');
+                }
+            });
+
+            $('form').on('submit', function() {
+                $('#submitBtn').prop('disabled', true).html('<i class="bi bi-hourglass-split"></i> Spremam promjene...');
+            });
+
+            let originalValue = $('#Name').val();
+            let formChanged = false;
+            
+            $('#Name').on('input', function() {
+                formChanged = $(this).val() !== originalValue;
+            });
+            
+            $(window).on('beforeunload', function() {
+                if (formChanged) {
+                    return 'Imate nespremlјene promjene. Jeste li sigurni da se želite napustiti?';
+                }
+            });
+            
+            $('form').on('submit', function() {
+                $(window).off('beforeunload');
+            });
+
+            function showFieldError(fieldName, message) {
+                var field = $('#' + fieldName);
+                var errorDiv = field.siblings('.client-error');
+                
+                if (errorDiv.length === 0) {
+                    field.after('<div class="client-error invalid-feedback d-block small"></div>');
+                    errorDiv = field.siblings('.client-error');
+                }
+                
+                errorDiv.text(message);
+            }
+            
+            function clearFieldError(fieldName) {
+                $('#' + fieldName).siblings('.client-error').remove();
+            }
+        });
+    </script>
+
+    <style>
+        .required::after {
+            content: " *";
+            color: red;
+            font-weight: bold;
+        }
+        
+        .is-invalid {
+            border-color: #dc3545 !important;
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+        }
+        
+        .is-valid {
+            border-color: #198754 !important;
+            box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25) !important;
+        }
+
+        .form-control:focus.is-valid {
+            border-color: #198754;
+            box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
+        }
+
+        .form-control:focus.is-invalid {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+
+        .card:hover {
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+
+        .btn {
+            border-radius: 0.5rem;
+        }
+
+        .client-error {
+            color: #dc3545;
+            font-size: 0.875em;
+        }
+
+        #char-counter.text-warning {
+            color: #fd7e14 !important;
+            font-weight: bold;
+        }
+    </style>
+}

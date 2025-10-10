@@ -1,0 +1,106 @@
+@model GameTrackerWeb.Models.GameTypeEditViewModel
+
+@{
+    ViewData["Title"] = "Uredi tip igre";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2><i class="bi bi-pencil-square"></i> Uredi tip igre</h2>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Povratak na popis
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Uređivanje tipa igre: @Model.Name</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit">
+                    <input asp-for="Id" type="hidden" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label">Naziv tipa igre *</label>
+                        <input asp-for="Name" class="form-control" placeholder="Unesite naziv tipa igre" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                        <div class="form-text">
+                            Primjeri: PC Game, Console Game, Mobile Game, Browser Game
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <a asp-action="Index" class="btn btn-secondary me-2">
+                                <i class="bi bi-x-circle"></i> Odustani
+                            </a>
+                            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-info">
+                                <i class="bi bi-eye"></i> Pogledaj detalje
+                            </a>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Spremi promjene
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+
+
+
+
+        <!-- Shortcut akcije -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="card-title mb-0"><i class="bi bi-lightning"></i> Brze akcije</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-info btn-sm">
+                        <i class="bi bi-eye"></i> Pogledaj kako izgleda
+                    </a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-trash"></i> Obriši tip igre
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    
+    <script>
+
+        
+        $('form input').on('input change', scheduleAutoSave);
+        
+        let formChanged = false;
+        $('form input').on('input change', function() {
+            formChanged = true;
+        });
+        
+        $('form').on('submit', function() {
+            formChanged = false;
+        });
+        
+        $(window).on('beforeunload', function() {
+            if (formChanged) {
+                return 'Imate nespremlјene promjene. Jeste li sigurni da se želite napustiti ovu stranicu?';
+            }
+        });
+
+        $(document).ready(function() {
+            $('#Name').focus().select();
+        });
+    </script>
+}

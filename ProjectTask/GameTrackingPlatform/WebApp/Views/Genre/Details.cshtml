@@ -1,0 +1,151 @@
+@model GenreViewModel
+
+@{
+    ViewData["Title"] = $"Detalji žanra - {Model.Name}";
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-10">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="card-title mb-0">
+                            <i class="bi bi-tag text-primary"></i> Detalji žanra
+                        </h3>
+                        <div class="btn-group" role="group">
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-warning btn-sm">
+                                <i class="bi bi-pencil"></i> Uredi
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-trash"></i> Obriši
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Name):</dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge bg-primary fs-5">
+                                        <i class="bi bi-tag"></i> @Html.DisplayFor(model => model.Name)
+                                    </span>
+                                </dd>
+
+                                <dt class="col-sm-4">@Html.DisplayNameFor(model => model.GameCount):</dt>
+                                <dd class="col-sm-8">
+                                    @if (Model.GameCount > 0)
+                                    {
+                                        <span class="badge bg-success">@Model.GameCount igara</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Nema povezanih igara</span>
+                                    }
+                                </dd>
+                            </dl>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-tag display-4 text-primary"></i>
+                                    <h5 class="mt-2">@Model.Name</h5>
+                                    <p class="text-muted mb-0">Žanr igara</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (Model.GameCount > 0)
+                    {
+                        <div class="mt-4">
+                            <h5>
+                                <i class="bi bi-controller"></i> Igre ovog žanra
+                            </h5>
+                            <div class="alert alert-info" role="alert">
+                                <i class="bi bi-info-circle"></i>
+                                Ovaj žanr se koristi u <strong>@Model.GameCount</strong> igara.
+                                Za prikaz svih igara ovog žanra, idite na <a asp-controller="Game" asp-action="Index" class="alert-link">stranicu upravljanja igrama</a> i filtrirajte po žanru.
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Povratak na listu
+                        </a>
+                        <div class="btn-group" role="group">
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                                <i class="bi bi-pencil"></i> Uredi žanr
+                            </a>
+                            @if (Model.GameCount == 0)
+                            {
+                                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">
+                                    <i class="bi bi-trash"></i> Obriši žanr
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-bar-chart"></i> Statistike žanra
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <div class="border-end">
+                                <h3 class="text-primary">@Model.GameCount</h3>
+                                <p class="text-muted mb-0">Povezanih igara</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="border-end">
+                                <h3 class="text-success">
+                                    @(Model.GameCount > 0 ? "Aktivan" : "Neaktivan")
+                                </h3>
+                                <p class="text-muted mb-0">Status žanra</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <h3 class="text-info">@Model.Name.Length</h3>
+                            <p class="text-muted mb-0">Znakova u nazivu</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-gear"></i> Brze akcije
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <a asp-controller="Game" asp-action="Create" class="btn btn-outline-success w-100 mb-2">
+                                <i class="bi bi-plus-circle"></i> Dodaj igru s ovim žanrom
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a asp-controller="Game" asp-action="Index" class="btn btn-outline-primary w-100 mb-2">
+                                <i class="bi bi-controller"></i> Pregledaj sve igre
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

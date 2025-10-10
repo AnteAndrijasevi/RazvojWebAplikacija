@@ -1,0 +1,161 @@
+@model GameTrackerWeb.Models.GameTypeViewModel
+
+@{
+    ViewData["Title"] = $"Detalji tipa igre - {Model.Name}";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2><i class="bi bi-collection"></i> Detalji tipa igre</h2>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Povratak na popis
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title mb-0">@Html.DisplayFor(model => model.Name)</h4>
+            </div>
+            <div class="card-body">
+
+
+                <div class="row">
+                    <div class="col-sm-3">
+                        <dt>Naziv:</dt>
+                    </div>
+                    <div class="col-sm-9">
+                        <dd>
+                            <span class="badge bg-primary fs-6">@Html.DisplayFor(model => model.Name)</span>
+                        </dd>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-3">
+                        <dt>Broj igara:</dt>
+                    </div>
+                    <div class="col-sm-9">
+                        <dd>
+                            @if (Model.GameCount > 0)
+                            {
+                                <span class="badge bg-success fs-6">@Model.GameCount igara</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Nema povezanih igara</span>
+                            }
+                        </dd>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Games != null && Model.Games.Any())
+        {
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-controller"></i> Igre ovog tipa (@Model.GameCount)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Naziv igre</th>
+                                    <th>Izdavač</th>
+                                    <th>Datum izlaska</th>
+                                    <th class="text-center">Akcije</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var game in Model.Games)
+                                {
+                                    <tr>
+                                        <td><strong>@game.Name</strong></td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(game.Publisher))
+                                            {
+                                                @game.Publisher
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Nepoznato</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (game.ReleaseDate.HasValue)
+                                            {
+                                                @game.ReleaseDate.Value.ToString("dd.MM.yyyy")
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Nepoznato</span>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            <a asp-controller="Game" asp-action="Details" asp-route-id="@game.Id" 
+                                               class="btn btn-sm btn-outline-info" title="Detalji igre">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0"><i class="bi bi-gear"></i> Akcije</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                        <i class="bi bi-pencil"></i> Uredi tip igre
+                    </a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Obriši tip igre
+                    </a>
+                    <hr>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-list"></i> Vrati se na popis
+                    </a>
+                </div>
+            </div>
+        </div>
+
+      
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="card-title mb-0"><i class="bi bi-lightning"></i> Brze akcije</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12">
+                        <a asp-controller="Game" asp-action="Create" class="btn btn-outline-success w-100 mb-2">
+                            <i class="bi bi-plus-circle"></i> Dodaj igru ovog tipa
+                        </a>
+                    </div>
+                    <div class="col-12">
+                        <a asp-controller="Game" asp-action="Index" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-controller"></i> Pregledaj sve igre
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

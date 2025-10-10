@@ -1,0 +1,208 @@
+﻿@model GameTrackerWeb.Models.HomeIndexViewModel
+
+@{
+    ViewData["Title"] = "GameTracker - Platforma za praćenje igara";
+    Layout = "_Layout"; 
+}
+
+<section class="hero-section bg-dark text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">
+                    Otkrijte i pratite <span class="text-primary">svoje igre</span>
+                </h1>
+                <p class="lead mb-4">
+                    GameTracker je vaša ultimativna platforma za otkrivanje novih igara, 
+                    čitanje recenzija i dijeljenje vlastitih iskustava s gaming zajednicom.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a asp-action="Games" class="btn btn-primary btn-lg">
+                        <i class="bi bi-joystick"></i> Pregledaj igre
+                    </a>
+                    @if (!ViewBag.IsLoggedIn)
+                    {
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light btn-lg">
+                            <i class="bi bi-person-plus"></i> Pridruži se
+                        </a>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="hero-stats bg-light text-dark rounded p-4">
+                    <h3 class="mb-4">Statistike platforme</h3>
+                    <div class="row">
+                        <div class="col-6 col-md-3">
+                            <div class="stat-item">
+                                <h4 class="text-primary">@Model.Stats.TotalGames</h4>
+                                <small>Igara</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="stat-item">
+                                <h4 class="text-success">@Model.Stats.TotalReviews</h4>
+                                <small>Recenzija</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="stat-item">
+                                <h4 class="text-warning">@Model.Stats.TotalGenres</h4>
+                                <small>Žanrova</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="stat-item">
+                                <h4 class="text-info">@Model.Stats.AverageRating.ToString("F1")</h4>
+                                <small>Prosjek</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-12 text-center">
+                <h2 class="display-6 mb-3">🏆 Najvoljene igre</h2>
+                <p class="text-muted">Igre s najvišim ocjenama naše zajednice</p>
+            </div>
+        </div>
+        
+        @if (Model.PopularGames != null && Model.PopularGames.Any())
+        {
+            <div class="row">
+                @foreach (var game in Model.PopularGames)
+                {
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="card h-100 shadow-sm game-card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="card-title">@game.Name</h5>
+                                    @if (game.AverageRating > 0)
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            ⭐ @game.AverageRating.ToString("F1")
+                                        </span>
+                                    }
+                                </div>
+                                
+                                <div class="mb-2">
+                                    <span class="badge bg-info me-1">@game.GameTypeName</span>
+                                    @if (!string.IsNullOrEmpty(game.GenreNames))
+                                    {
+                                        @foreach (var genreName in game.GenreNames.Split(',').Take(2))
+                                        {
+                                            <span class="badge bg-secondary me-1">@genreName.Trim()</span>
+                                        }
+                                        @if (game.GenreNames.Split(',').Length > 2)
+                                        {
+                                            <span class="badge bg-light text-dark">+@(game.GenreNames.Split(',').Length - 2)</span>
+                                        }
+                                    }
+                                </div>
+                                
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        @game.ReviewCount recenzija
+                                    </small>
+                                    <a asp-action="GameDetails" asp-route-id="@game.Id" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-eye"></i> Detalji
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center">
+                <p class="text-muted">Nema popularnih igara za prikaz.</p>
+            </div>
+        }
+    </div>
+</section>
+
+@if (Model.LatestGames != null && Model.LatestGames.Any())
+{
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-12 text-center">
+                    <h2 class="display-6 mb-3">🆕 Najnovije igre</h2>
+                    <p class="text-muted">Nedavno objavljene igre</p>
+                </div>
+            </div>
+            
+            <div class="row">
+                @foreach (var game in Model.LatestGames)
+                {
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <h6 class="card-title">@game.Name</h6>
+                                <p class="text-muted small mb-2">@game.GameTypeName</p>
+                                @if (game.ReleaseDate.HasValue)
+                                {
+                                    <p class="text-success small mb-2">
+                                        <i class="bi bi-calendar"></i> @game.ReleaseDate.Value.ToString("dd.MM.yyyy")
+                                    </p>
+                                }
+                                <a asp-action="GameDetails" asp-route-id="@game.Id" class="btn btn-sm btn-outline-primary">
+                                    Pogledaj
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@if (!ViewBag.IsLoggedIn)
+{
+    <section class="py-5 bg-primary text-white">
+        <div class="container text-center">
+            <h2 class="mb-3">Pridružite se GameTracker zajednici!</h2>
+            <p class="lead mb-4">
+                Recenzirajte igre, dijelite mišljenja i otkrijte nova gaming iskustva
+            </p>
+            <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg me-3">
+                <i class="bi bi-person-plus"></i> Registriraj se
+            </a>
+            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg">
+                <i class="bi bi-box-arrow-in-right"></i> Prijavi se
+            </a>
+        </div>
+    </section>
+}
+
+<style>
+.hero-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.game-card {
+    transition: transform 0.2s ease-in-out;
+}
+
+.game-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-item h4 {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 0;
+}
+
+.hero-stats {
+    border-radius: 15px !important;
+}
+</style>

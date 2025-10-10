@@ -1,0 +1,166 @@
+@model GameTrackerWeb.Models.GameTypeDeleteViewModel
+
+@{
+    ViewData["Title"] = "Obriši tip igre";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="text-danger"><i class="bi bi-exclamation-triangle"></i> Obriši tip igre</h2>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Povratak na popis
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="alert alert-danger" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <strong>Pozor!</strong> Jeste li sigurni da želite obrisati ovaj tip igre? Ova akcija se ne može poništiti.
+            @if (Model.HasGames)
+            {
+                <br><br>
+                <strong>Upozorenje: Ovaj tip igre ima povezane igre koje će biti premještene na "Unknown" tip.</strong> 
+            }
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="card-title mb-0">Potvrda brisanja</h5>
+            </div>
+            <div class="card-body">
+                <h4 class="text-center mb-4">@Html.DisplayFor(model => model.Name)</h4>
+
+                <dl class="row">
+                    <dt class="col-sm-3">ID:</dt>
+                    <dd class="col-sm-9">@Html.DisplayFor(model => model.Id)</dd>
+
+                    <dt class="col-sm-3">Naziv:</dt>
+                    <dd class="col-sm-9">
+                        <span class="badge bg-primary fs-6">@Html.DisplayFor(model => model.Name)</span>
+                    </dd>
+
+                    <dt class="col-sm-3">Broj igara:</dt>
+                    <dd class="col-sm-9">
+                        @if (Model.GameCount > 0)
+                        {
+                            <span class="badge bg-warning text-dark">@Model.GameCount igara koristi ovaj tip</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Nema povezanih igara</span>
+                        }
+                    </dd>
+                </dl>
+
+                @if (Model.HasGames)
+                {
+                    <div class="mt-3">
+                        <h6>Povezane igre:</h6>
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                @if (Model.GameNames != null && Model.GameNames.Any())
+                                {
+                                    <div class="row">
+                                        @foreach (var gameName in Model.GameNames.Take(10))
+                                        {
+                                            <div class="col-md-6">
+                                                <span class="badge bg-info me-1 mb-1">@gameName</span>
+                                            </div>
+                                        }
+                                    </div>
+                                    @if (Model.GameNames.Count > 10)
+                                    {
+                                        <p class="text-muted mt-2">... i još @(Model.GameNames.Count - 10) igara</p>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <strong>Upozorenje:</strong> 
+                            Brisanjem ovog tipa igre, sve povezane igre će biti automatski premještene na tip "Unknown".
+                        </div>
+                    </div>
+                }
+
+                <hr>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <a asp-action="Index" class="btn btn-secondary me-2">
+                            <i class="bi bi-x-circle"></i> Odustani
+                        </a>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-info">
+                            <i class="bi bi-eye"></i> Pogledaj detalje
+                        </a>
+                    </div>
+
+                    <div class="btn-group">
+                        @if (Model.HasGames)
+                        {
+                            <!-- Prisilno brisanje -->
+                            <form asp-action="Delete" class="d-inline">
+                                <input type="hidden" asp-for="Id" />
+                                <input type="hidden" name="force" value="true" />
+                                <button type="submit" class="btn btn-danger"
+                                        onclick="return confirm('Jeste li STVARNO sigurni da želite obrisati tip igre \'@Model.Name\' i premjestiti @Model.GameCount igara na \'Unknown\' tip?')">
+                                    <i class="bi bi-trash-fill"></i> DA, obriši i premjesti igre
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <!-- Obično brisanje -->
+                            <form asp-action="Delete" class="d-inline">
+                                <input type="hidden" asp-for="Id" />
+                                <button type="submit" class="btn btn-danger"
+                                        onclick="return confirm('Jeste li sigurni da želite obrisati tip igre \'@Model.Name\'?')">
+                                    <i class="bi bi-trash-fill"></i> DA, obriši tip igre
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.HasGames)
+        {
+            <div class="card mt-3 border-warning">
+                <div class="card-header bg-warning">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-info-circle"></i> 
+                        Što će se dogoditi s igrama 
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">
+                        Sve igre koje trenutno koriste tip "@Model.Name" će biti automatski premještene na tip "Unknown".
+                        Možete ih kasnije pojedinačno premjestiti na odgovarajući tip.
+                    </p>
+                    
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .alert-danger {
+        animation: pulse 2s infinite;
+    }
+    
+
+    
+    .btn-danger:hover {
+        transform: scale(1.05);
+        transition: all 0.2s ease;
+    }
+</style>
