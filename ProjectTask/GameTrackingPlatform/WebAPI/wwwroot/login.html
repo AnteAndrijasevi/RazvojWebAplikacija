@@ -1,0 +1,107 @@
+﻿<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prijava - Game Platform</title>
+</head>
+<body>
+    <h1>Prijava</h1>
+
+    <div id="loginForm">
+        <form onsubmit="login(event)">
+            <table>
+                <tr>
+                    <td><label for="username">Korisničko ime:</label></td>
+                    <td><input type="text" id="username" required></td>
+                </tr>
+                <tr>
+                    <td><label for="password">Lozinka:</label></td>
+                    <td><input type="password" id="password" required></td>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td>
+                        <button type="submit" id="loginBtn">Prijavite se</button>
+                        <button type="button" onclick="location.href='index.html'">Povratak</button>
+                    </td>
+                </tr>
+            </table>
+        </form>
+    </div>
+
+    <div id="message" style="margin-top: 20px;"></div>
+
+
+    <script>
+        window.onload = function() {
+            const token = localStorage.getItem('jwt_token');
+            if (token) {
+                showMessage('Već ste prijavljeni. Preusmjeravam na zapisnike...', 'success');
+                setTimeout(() => {
+                    location.href = 'logs.html';
+                }, 2000);
+            }
+        };
+
+        async function login(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Prijavljujem...';
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Uspješna prijava
+                    localStorage.setItem('jwt_token', data.token);
+                    localStorage.setItem('username', data.username);
+
+                    showMessage('Uspješna prijava! Preusmjeravam...', 'success');
+
+                    // Preusmjeri na logs.html nakon 1.5 sekunde
+                    setTimeout(() => {
+                        location.href = 'logs.html';
+                    }, 1500);
+
+                } else {
+                    // Greška pri prijavi
+                    showMessage('Greška: ' + (data.message || data.title || 'Neispravno korisničko ime ili lozinka'), 'error');
+                }
+
+            } catch (error) {
+                showMessage('Greška: ' + error.message, 'error');
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Prijavite se';
+            }
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<p style="color: ${type === 'success' ? 'green' : 'red'};">${message}</p>`;
+
+            // Ukloni poruku nakon 5 sekundi
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

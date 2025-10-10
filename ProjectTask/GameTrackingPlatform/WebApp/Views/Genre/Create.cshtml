@@ -1,0 +1,137 @@
+@model GenreCreateViewModel
+
+@{
+    ViewData["Title"] = "Dodaj novi žanr";
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-xl-6 col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-plus-circle text-success"></i> Dodaj novi žanr
+                    </h3>
+                </div>
+
+                <div class="card-body">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            <h6><i class="bi bi-exclamation-triangle"></i> Molimo ispravite sljedeće greške:</h6>
+                            <ul class="mb-0">
+                                @foreach (var modelError in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                {
+                                    <li>@modelError.ErrorMessage</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle"></i> @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="All" class="alert alert-danger" role="alert" style="display: none;"></div>
+
+                        <div class="mb-4">
+                            <label asp-for="Name" class="form-label required">Naziv žanra *</label>
+                            <input asp-for="Name" 
+                                   class="form-control @(ViewData.ModelState["Name"]?.Errors.Count > 0 ? "is-invalid" : "")" 
+                                   placeholder="npr. Action, RPG, Strategy..."
+                                   autocomplete="off"
+                                   maxlength="100">
+                            
+                            <span asp-validation-for="Name" class="invalid-feedback d-block"></span>
+                            
+                            @if (ViewData.ModelState["Name"]?.Errors.Count > 0)
+                            {
+                                <div class="invalid-feedback d-block">
+                                    @foreach (var error in ViewData.ModelState["Name"].Errors)
+                                    {
+                                        <div>@error.ErrorMessage</div>
+                                    }
+                                </div>
+                            }
+                            
+                            <div class="form-text">
+                                <i class="bi bi-info-circle"></i> 
+                                Naziv mora biti jedinstven i između 2 i 100 znakova.
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Povratak na listu
+                            </a>
+                            <button type="submit" class="btn btn-success" id="submitBtn">
+                                <i class="bi bi-save"></i> Spremi žanr
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        $(document).ready(function() {
+            $('#Name').focus();
+
+            if ($('.field-validation-error').length > 0 || $('.validation-summary-errors').length > 0) {
+                $('.alert-danger').show();
+            }
+
+            $('#Name').on('input blur', function() {
+                var input = $(this);
+                var value = input.val().trim();
+                
+                input.removeClass('is-valid is-invalid');
+                
+                if (value.length < 2) {
+                    input.addClass('is-invalid');
+                } else if (value.length > 100) {
+                    input.addClass('is-invalid');
+                } else {
+                    input.addClass('is-valid');
+                }
+            });
+
+            $('form').on('submit', function() {
+                $('#submitBtn').prop('disabled', true).html('<i class="bi bi-hourglass-split"></i> Spremam...');
+            });
+
+            $('#Name').on('blur', function() {
+                var genreName = $(this).val().trim();
+                if (genreName.length >= 2) {
+
+                }
+            });
+        });
+    </script>
+
+    <style>
+        .required::after {
+            content: " *";
+            color: red;
+        }
+        
+        .is-invalid {
+            border-color: #dc3545;
+        }
+        
+        .is-valid {
+            border-color: #198754;
+        }
+    </style>
+}

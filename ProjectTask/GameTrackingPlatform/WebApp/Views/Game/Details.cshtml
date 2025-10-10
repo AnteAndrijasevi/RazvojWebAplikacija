@@ -1,0 +1,210 @@
+﻿@model GameTrackerWeb.Models.GameDetailsViewModel
+
+@{
+    ViewData["Title"] = "Detalji igre";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2><i class="bi bi-eye"></i> Detalji igre</h2>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Povratak na popis
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title mb-0">@Html.DisplayFor(model => model.Name)</h4>
+            </div>
+            <div class="card-body">
+
+
+                <div class="row">
+                    <div class="col-sm-3">
+                        <dt>Naziv:</dt>
+                    </div>
+                    <div class="col-sm-9">
+                        <dd>@Html.DisplayFor(model => model.Name)</dd>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-3">
+                        <dt>Tip igre:</dt>
+                    </div>
+                    <div class="col-sm-9">
+                        <dd>
+                            <span class="badge bg-info fs-6">@Html.DisplayFor(model => model.GameTypeName)</span>
+                        </dd>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-3">
+                        <dt>Žanrovi:</dt>
+                    </div>
+                    <div class="col-sm-9">
+                        <dd>
+                            @if (Model.GenreNames != null && Model.GenreNames.Any())
+                            {
+                                @foreach (var genreName in Model.GenreNames)
+                                {
+                                    <span class="badge bg-secondary me-1 fs-6">@genreName</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted">Nema dodijeljenih žanrova</span>
+                            }
+                        </dd>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-3">
+                        <dt>Izdavač:</dt>
+                    </div>
+                    <div class="col-sm-9">
+                        <dd>
+                            @if (!string.IsNullOrEmpty(Model.Publisher))
+                            {
+                                @Html.DisplayFor(model => model.Publisher)
+                            }
+                            else
+                            {
+                                <span class="text-muted">Nepoznat</span>
+                            }
+                        </dd>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-3">
+                        <dt>Datum izlaska:</dt>
+                    </div>
+                    <div class="col-sm-9">
+                        <dd>
+                            @if (Model.ReleaseDate.HasValue)
+                            {
+                                @Model.ReleaseDate.Value.ToString("dd. MMMM yyyy.", System.Globalization.CultureInfo.CreateSpecificCulture("hr-HR"))
+                            }
+                            else
+                            {
+                                <span class="text-muted">Nepoznat</span>
+                            }
+                        </dd>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-3">
+                        <dt>Prosječna ocjena:</dt>
+                    </div>
+                    <div class="col-sm-9">
+                        <dd>
+                            @if (Model.AverageRating > 0)
+                            {
+                                <span class="badge bg-warning text-dark">⭐ @Model.AverageRating.ToString("F1")</span>
+                                <small class="text-muted ms-2">(@Model.ReviewCount recenzija)</small>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Nema ocjena</span>
+                            }
+                        </dd>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.Description))
+                {
+                    <div class="row">
+                        <div class="col-12">
+                            <dt>Opis:</dt>
+                            <dd class="mt-2">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        @Html.DisplayFor(model => model.Description)
+                                    </div>
+                                </div>
+                            </dd>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0"><i class="bi bi-gear"></i> Akcije</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                        <i class="bi bi-pencil"></i> Uredi igru
+                    </a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Obriši igru
+                    </a>
+                    <hr>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-list"></i> Vrati se na popis
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.GenreNames != null && Model.GenreNames.Any())
+        {
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="card-title mb-0"><i class="bi bi-tags"></i> Žanrovi</h6>
+                </div>
+                <div class="card-body">
+                    @foreach (var genreName in Model.GenreNames)
+                    {
+                        <span class="badge bg-primary me-1 mb-1 fs-6">@genreName</span>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (Model.Reviews != null && Model.Reviews.Any())
+        {
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="card-title mb-0"><i class="bi bi-chat-left-text"></i> Recenzije</h6>
+                </div>
+                <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                    @foreach (var review in Model.Reviews.Take(3))
+                    {
+                        <div class="border-bottom pb-2 mb-2">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <strong class="small">@review.Username</strong>
+                                @if (review.Rating.HasValue)
+                                {
+                                    <span class="badge bg-warning text-dark small">⭐ @review.Rating</span>
+                                }
+                            </div>
+                            @if (!string.IsNullOrEmpty(review.ReviewText))
+                            {
+                                <p class="small mb-1 text-muted">@(review.ReviewText.Length > 80 ? review.ReviewText.Substring(0, 80) + "..." : review.ReviewText)</p>
+                            }
+                            <small class="text-muted">@review.CreatedDate.ToString("dd.MM.yyyy")</small>
+                        </div>
+                    }
+                    @if (Model.Reviews.Count > 3)
+                    {
+                        <small class="text-muted">... i još @(Model.Reviews.Count - 3) recenzija</small>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

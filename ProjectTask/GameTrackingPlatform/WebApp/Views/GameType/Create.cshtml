@@ -1,0 +1,53 @@
+@model GameTrackerWeb.Models.GameTypeCreateViewModel
+
+@{
+    ViewData["Title"] = "Dodaj novi tip igre";
+}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2><i class="bi bi-plus-circle"></i> Dodaj novi tip igre</h2>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Povratak na popis
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Podaci o tipu igre</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label">Naziv tipa igre *</label>
+                        <input asp-for="Name" class="form-control" placeholder="Unesite naziv tipa igre" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                        <div class="form-text">
+                            Primjeri: PC Game, Console Game, Mobile Game, Browser Game
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Odustani
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Spremi tip igre
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+   
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}
